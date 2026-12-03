@@ -9,9 +9,14 @@ on:
         description: Nach bestandener Abnahme zu App Store Connect hochladen
         type: boolean
         default: false
+      runner:
+        description: macOS-Runner (Ausweichen bei Kapazitätsengpass)
+        type: choice
+        options: [macos-latest, macos-26, macos-15, macos-15-intel]
+        default: macos-latest
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
