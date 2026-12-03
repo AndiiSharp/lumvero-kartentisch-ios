@@ -46,7 +46,9 @@ Berechtigungen laut aapt2: nur die von AndroidX erzeugte `DYNAMIC_RECEIVER_NOT_E
 | 24 | Übergabe ohne Kartenflackern, Reload | W | – | 0 Kartenflächen im DOM | 0 | OK |
 | 25 | Blur erzwingt Übergabe | W | – | Übergabe | Übergabe | OK |
 | 26 | Bube-Wunsch, Bot spielt | W | – | Dialog, Wunsch angezeigt | wie erwartet | OK |
-| 27 | iOS: Übersicht, FreeCell 303, Klondike 12, Spider 21, Mau-Mau gegen Bot, Schwimmen-Übergabe inkl. Neustart; kleines iPhone | I | Lauf 2 | alle Abläufe grün | FreeCell vollständig gespielt; Abbruch nur an Screenshot-Pfad (Maestro-Regel) und Spider-Start | Fehler im Testskript → behoben, Lauf 3 |
+| 27 | iOS: Übersicht, FreeCell 303, Klondike 12, Spider 21, Mau-Mau gegen Bot, Schwimmen-Übergabe inkl. Neustart; kleines iPhone | I | Lauf 2 | alle Abläufe grün | FreeCell vollständig gespielt; Abbruch nur an Screenshot-Pfad (Maestro-Regel) und Spider-Start | Fehler im Testskript → behoben |
+| 28 | dto. (9 Abläufe: groß 6, klein 3) | I | Lauf 47178820493, Xcode 26.3, macOS-15-Intel; Build 7 | alle grün, Screenshots | 9/9 OK, FreeCell/Klondike/Spider „Gewonnen!“, Mau-Mau-Ergebnis, Übergabe auch nach Neustart; kleines iPhone lesbar | OK |
+| 29 | Upload + Verarbeitung | I | Build 7 | hochgeladen, VALID, keine Exportverschlüsselung | „Upload succeeded“, `VALID`, `usesNonExemptEncryption=false` | OK |
 
 ## Dokumentierte Grenzen
 
