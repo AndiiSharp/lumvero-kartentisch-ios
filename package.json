@@ -1,0 +1,16 @@
+{
+  "name": "lumvero-kartentisch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lumvero Kartentisch – fünf Kartenspiele offline",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/cli": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0"
+  }
+}

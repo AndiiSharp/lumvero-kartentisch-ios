@@ -1,0 +1,41 @@
+appId: de.lumvero.kartentisch
+---
+# Schwimmen mit zwei Menschen und einem Bot: Übergabe verdeckt alle Hände, auch nach Neustart.
+- extendedWaitUntil: { visible: "Schwimmen spielen", timeout: 20000 }
+- tapOn: "Schwimmen spielen"
+- tapOn: "3"
+- tapOn:
+    text: "Mensch"
+    index: 1
+- tapOn: "Spiel starten"
+- extendedWaitUntil: { visible: "Weitergeben an", timeout: 10000 }
+- assertNotVisible: "(Pik|Herz|Karo|Kreuz) .*"
+- assertNotVisible: "Mitte: .*"
+- takeScreenshot: ${OUT}/04-handoff
+- tapOn: "Bereit"
+- assertVisible: "Dein Wert: .*"
+# Neustart mit aufgedeckter Hand: danach muss wieder die Übergabe kommen
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil: { visible: "Schwimmen fortsetzen", timeout: 20000 }
+- tapOn: "Schwimmen fortsetzen"
+- extendedWaitUntil: { visible: "Weitergeben an", timeout: 10000 }
+- assertNotVisible: "(Pik|Herz|Karo|Kreuz) .*"
+- repeat:
+    while:
+      notVisible: "Revanche"
+    times: 300
+    commands:
+      - runFlow:
+          when:
+            visible: "Bereit"
+          commands:
+            - tapOn: "Bereit"
+      - runFlow:
+          when:
+            visible: "Schieben"
+          commands:
+            - tapOn: "Schieben"
+- assertVisible: "Revanche"
+- takeScreenshot: ${OUT}/ende-schwimmen

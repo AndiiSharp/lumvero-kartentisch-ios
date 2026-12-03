@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732">
+  <rect width="2732" height="2732" fill="#1d3446"/>
+  <g transform="translate(1066 1066) scale(0.586)">
+    <g transform="rotate(-12 430 540)">
+      <rect x="250" y="270" width="340" height="480" rx="40" fill="#fdfbf6" stroke="#d9d3c4" stroke-width="6"/>
+      <text x="290" y="370" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="110" fill="#1b2530">A</text>
+      <text x="285" y="530" font-family="Arial, Helvetica, sans-serif" font-size="150" fill="#1b2530">&#9824;</text>
+    </g>
+    <g transform="rotate(12 600 540)">
+      <rect x="440" y="290" width="340" height="480" rx="40" fill="#fdfbf6" stroke="#d9d3c4" stroke-width="6"/>
+      <text x="480" y="390" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="110" fill="#c4302b">K</text>
+      <text x="600" y="690" font-family="Arial, Helvetica, sans-serif" font-size="220" fill="#c4302b">&#9829;</text>
+    </g>
+    <rect x="352" y="820" width="320" height="26" rx="13" fill="#f2b544"/>
+  </g>
+</svg>

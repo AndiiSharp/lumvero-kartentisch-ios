@@ -1,0 +1,39 @@
+appId: de.lumvero.kartentisch
+---
+# Mau-Mau gegen einen Bot bis zum Ergebnis (Standardbesetzung: Du + Bot)
+- extendedWaitUntil: { visible: "Mau-Mau spielen", timeout: 20000 }
+- tapOn: "Mau-Mau spielen"
+- tapOn: "2"
+- tapOn: "Spiel starten"
+- extendedWaitUntil: { visible: "Ablage oben: .*", timeout: 10000 }
+- takeScreenshot: ${OUT}/03-bot
+- repeat:
+    while:
+      notVisible: "Revanche"
+    times: 400
+    commands:
+      - runFlow:
+          when:
+            visible: "Welche Farbe wünschst du dir\\?"
+          commands:
+            - tapOn: ".*Herz"
+      - runFlow:
+          when:
+            visible: ".*, spielbar.*"
+            notVisible: "Welche Farbe wünschst du dir\\?"
+          commands:
+            - tapOn: ".*, spielbar.*"
+      - runFlow:
+          when:
+            visible: "2 Karten ziehen und aussetzen|Aussetzen|Weiter|Passen"
+            notVisible: "Welche Farbe wünschst du dir\\?"
+          commands:
+            - tapOn: "2 Karten ziehen und aussetzen|Aussetzen|Weiter|Passen"
+      - runFlow:
+          when:
+            visible: "Ziehen"
+            notVisible: ".*, spielbar.*"
+          commands:
+            - tapOn: "Ziehen"
+- assertVisible: "Du hast gewonnen!|Bot 1 gewinnt!"
+- takeScreenshot: ${OUT}/ende-maumau

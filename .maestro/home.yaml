@@ -1,0 +1,10 @@
+appId: de.lumvero.kartentisch
+---
+# Übersicht: genau fünf Spiele, keine Platzhalter
+- extendedWaitUntil: { visible: "Klondike spielen", timeout: 30000 }
+- assertVisible: "Spider spielen"
+- assertVisible: "FreeCell spielen"
+- assertVisible: "Mau-Mau spielen"
+- assertVisible: "Schwimmen spielen"
+- assertNotVisible: ".*kommt bald.*"
+- takeScreenshot: ${OUT}/01-home
