@@ -17,7 +17,7 @@ on:
 jobs:
   ios:
     runs-on: ${{ inputs.runner || 'macos-latest' }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -42,6 +42,7 @@ jobs:
         run: sh ios/ci-build.sh
         env:
           UPLOAD: ${{ inputs.upload }}
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
           BUILD_NR: ${{ github.run_number }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
