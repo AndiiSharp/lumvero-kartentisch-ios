@@ -48,8 +48,12 @@ export PATH="$PATH:$HOME/.maestro/bin"
 FAIL=0
 run_flow() { # udid flow ausgabe
   echo "-- Maestro: $2"
-  if maestro --device "$1" test -e OUT="$3" --format junit --output "$OUT/$(basename "$2" .yaml)-$(basename "$3").xml" "$2"; then echo "OK: $2"
+  TOD=$(mktemp -d)
+  if (cd "$TOD" && maestro --device "$1" test --test-output-dir "$TOD/out" --format junit --output "$OUT/$(basename "$2" .yaml)-$(basename "$3").xml" "$2"); then echo "OK: $2"
   else echo "FEHLER: $2"; FAIL=1; xcrun simctl io "$1" screenshot "$3/fehler-$(basename "$2" .yaml).png" || true; fi
+  # Eigene Screenshots (01-…, 02-…, ende-…) aus Maestros Ausgabeordner übernehmen
+  find "$TOD" -type f \( -name '[0-9][0-9]-*.png' -o -name 'ende-*.png' \) -exec cp {} "$3/" \; || true
+  rm -rf "$TOD"
 }
 
 node "$ROOT/tools/maestro-gen.mjs" "$ROOT/.maestro/gen"

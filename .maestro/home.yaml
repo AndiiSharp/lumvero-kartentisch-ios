@@ -7,4 +7,4 @@ appId: de.lumvero.kartentisch
 - assertVisible: "Mau-Mau spielen"
 - assertVisible: "Schwimmen spielen"
 - assertNotVisible: ".*kommt bald.*"
-- takeScreenshot: ${OUT}/01-home
+- takeScreenshot: 01-home

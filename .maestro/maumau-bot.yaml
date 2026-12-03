@@ -6,7 +6,7 @@ appId: de.lumvero.kartentisch
 - tapOn: "2"
 - tapOn: "Spiel starten"
 - extendedWaitUntil: { visible: "Ablage oben: .*", timeout: 10000 }
-- takeScreenshot: ${OUT}/03-bot
+- takeScreenshot: 03-bot
 - repeat:
     while:
       notVisible: "Revanche"
@@ -36,4 +36,4 @@ appId: de.lumvero.kartentisch
           commands:
             - tapOn: "Ziehen"
 - assertVisible: "Du hast gewonnen!|Bot 1 gewinnt!"
-- takeScreenshot: ${OUT}/ende-maumau
+- takeScreenshot: ende-maumau

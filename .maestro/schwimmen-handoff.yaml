@@ -11,7 +11,7 @@ appId: de.lumvero.kartentisch
 - extendedWaitUntil: { visible: "Weitergeben an", timeout: 10000 }
 - assertNotVisible: "(Pik|Herz|Karo|Kreuz) .*"
 - assertNotVisible: "Mitte: .*"
-- takeScreenshot: ${OUT}/04-handoff
+- takeScreenshot: 04-handoff
 - tapOn: "Bereit"
 - assertVisible: "Dein Wert: .*"
 # Neustart mit aufgedeckter Hand: danach muss wieder die Übergabe kommen
@@ -38,4 +38,4 @@ appId: de.lumvero.kartentisch
           commands:
             - tapOn: "Schieben"
 - assertVisible: "Revanche"
-- takeScreenshot: ${OUT}/ende-schwimmen
+- takeScreenshot: ende-schwimmen

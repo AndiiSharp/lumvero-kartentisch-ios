@@ -23,12 +23,15 @@ for (const p of plan) {
   fs.rmSync(tmp);
   const lines = ['appId: de.lumvero.kartentisch', '---',
     `- extendedWaitUntil: { visible: ${q(rx(`${p.name} spielen`))}, timeout: 20000 }`,
-    `- tapOn: ${q(rx(`${p.name} spielen`))}`];
+    // Start absichern: Tisch muss erscheinen (Werkzeugleiste „Hinweis“), sonst erneut antippen
+    '- retry:', '    maxRetries: 3', '    commands:',
+    `      - tapOn: ${q(rx(`${p.name} spielen`))}`,
+    '      - extendedWaitUntil: { visible: "Hinweis", timeout: 8000 }'];
   steps.forEach((st, i) => {
     for (const t of st) lines.push(`- tapOn: ${q(t.startsWith('^') ? rx(t.slice(1)) + '.*' : rx(t))}`);
-    if (p.shotAt && i + 1 === p.shotAt) lines.push('- takeScreenshot: ${OUT}/02-solo-' + p.game);
+    if (p.shotAt && i + 1 === p.shotAt) lines.push('- takeScreenshot: 02-solo-' + p.game);
   });
-  lines.push(`- extendedWaitUntil: { visible: "Gewonnen!", timeout: 10000 }`, '- takeScreenshot: ${OUT}/ende-' + p.game);
+  lines.push(`- extendedWaitUntil: { visible: "Gewonnen!", timeout: 10000 }`, '- takeScreenshot: ende-' + p.game);
   fs.writeFileSync(path.join(outDir, `${p.game}.yaml`), lines.join('\n') + '\n');
   console.log(`${p.game}: ${steps.length} Züge`);
 }
