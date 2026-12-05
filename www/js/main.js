@@ -1,6 +1,8 @@
 // Lumvero Kartentisch – App-Hülle: Übersicht, Besetzung, Tisch, Dialoge, Speichern, Spielerwechsel, Bots.
 import { GAMES, HELP } from './rules.js';
 import * as store from './core/store.js';
+import * as stats from './core/stats.js';
+import { finishPlan } from './engine/autofinish.js';
 import * as solo from './ui/solo.js';
 import * as multi from './ui/multi.js';
 import { randomSeed } from './core/rng.js';
@@ -46,13 +48,18 @@ function startNew(game, kinds) {
   const seed = Number.isInteger(window.__LK_TEST_SEED) ? window.__LK_TEST_SEED >>> 0 : randomSeed();
   const setup = isMulti(game) ? { kinds } : {};
   const state = isMulti(game) ? E.newGame({ seed, seats: seatsFromKinds(kinds) }) : E.newGame({ seed });
-  app.game = game; app.data = { state, undo: [], setup }; app.revealed = null;
+  app.game = game; app.data = { state, undo: [], setup, counted: false }; app.revealed = null;
   if (!store.write(game, app.data)) toast('Speichern nicht möglich – Speicher voll?');
   go('game', { replace: app.screen === 'setup' });
 }
 function openGame(game) {
   const r = store.read(game, ENGINES[game]);
-  if (r.status === 'ok') { app.game = game; app.data = r.data; app.revealed = null; go('game'); return; }
+  if (r.status === 'ok') {
+    app.game = game; app.data = r.data; app.revealed = null;
+    // Stände aus 1.0.0 kennen kein „counted“: bereits beendete Partien nicht nachträglich zählen.
+    if (!('counted' in app.data)) app.data.counted = ENGINES[game].isOver(app.data.state);
+    go('game'); return;
+  }
   if (r.status === 'corrupt') return corruptDialog(game, r.error);
   newFlow(game, false);
 }
@@ -83,10 +90,26 @@ function act(action) {
   let next;
   try { next = E.apply(prev, action); } catch (e) { toast(e.name === 'IllegalMove' ? 'Dieser Zug ist nicht erlaubt.' : 'Fehler: ' + e.message); return; }
   if (!isMulti(app.game) && action.t !== 'resign') { app.data.undo.push(prev); if (app.data.undo.length > 60) app.data.undo.shift(); }
+  commit(next);
+}
+// Neuen Stand übernehmen, beendete Solopartien einmalig in die Statistik eintragen, speichern, zeichnen.
+function commit(next) {
   app.data.state = next;
+  const E = ENGINES[app.game];
+  if (!isMulti(app.game) && E.isOver(next) && !app.data.counted) {
+    const st = E.status(next);
+    stats.record(app.game, { won: st.won, moves: st.moves });
+    app.data.counted = true;
+  }
   store.write(app.game, app.data); // vor dem Anzeigen speichern: ein harter Abbruch verliert keinen Zug
   resetUi();
   render();
+}
+function autoFinish() {
+  const plan = finishPlan(ENGINES[app.game], app.data.state);
+  if (!plan) return toast('Automatisch beenden ist gerade nicht möglich.');
+  app.data.undo.push(app.data.state); if (app.data.undo.length > 60) app.data.undo.shift();
+  commit(plan.state);
 }
 function undo() {
   if (isMulti(app.game) || !app.data.undo.length) return;
@@ -141,8 +164,9 @@ function homeHTML() {
     } else if (r.status === 'corrupt') {
       btns = `<span class="warn">Spielstand beschädigt</span><button class="btn" data-act="corrupt" data-game="${g.id}">Ansehen</button>`;
     } else btns = `<button class="btn primary" data-act="start" data-game="${g.id}" aria-label="${g.name} spielen">Spielen</button>`;
+    const sl = g.mode === 'multi' ? '' : stats.line(g.id);
     return `<section class="tile t-${g.id}" aria-label="${g.name}, ${g.tag}">
-      <div class="tile-head"><span class="tile-ic" aria-hidden="true">${tileIcon(g.id)}</span><div><h2>${g.name}<span class="tag">${g.tag}</span></h2><p>${g.blurb}</p></div></div>
+      <div class="tile-head"><span class="tile-ic" aria-hidden="true">${tileIcon(g.id)}</span><div><h2>${g.name}<span class="tag">${g.tag}</span></h2><p>${g.blurb}</p>${sl ? `<p class="tile-stats">${sl}</p>` : ''}</div></div>
       <div class="tile-btns">${btns}</div></section>`;
   }).join('');
   return `<main class="home"><header class="brand"><h1>Lumvero <span>Kartentisch</span></h1><p>5 Kartenspiele · offline · ohne Konto</p></header><div class="tiles">${tiles}</div>
@@ -174,6 +198,9 @@ function gameHTML() {
     status = solo.statusLine(g, s);
     tools = `<button class="tool" data-act="home">Übersicht</button><button class="tool" data-act="menu">Neu</button><button class="tool" data-act="help">Hilfe</button>` +
       `<button class="tool" data-act="hint">Hinweis</button><button class="tool" data-act="undo" ${app.data.undo.length ? '' : 'disabled'}>Rückgängig</button>`;
+    if (!over && (g === 'klondike' || g === 'freecell') && finishPlan(E, s)) {
+      body += `<div class="finish-bar"><button class="btn primary" data-act="autofinish">Automatisch beenden</button></div>`;
+    }
   } else {
     const humans = s.seats.filter((p) => p.kind === 'human');
     let viewer;
@@ -200,7 +227,8 @@ function resultHTML() {
   else {
     const st = ENGINES[g].status(s);
     title = st.won ? 'Gewonnen!' : 'Partie aufgegeben';
-    body = `<p>${st.won ? `Geschafft in ${st.moves} Zügen.` : 'Diese Partie zählt als Niederlage.'}</p>`;
+    const sl = stats.line(g);
+    body = `<p>${st.won ? `Geschafft in ${st.moves} Zügen.` : 'Diese Partie zählt als Niederlage.'}</p>` + (sl ? `<p class="stats">${sl}</p>` : '');
   }
   return `<div class="overlay result" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="dlg"><h2 id="rt">${title}</h2>${body}
     <div class="dlg-btns"><button class="btn primary" data-act="rematch">Revanche</button><button class="btn" data-act="leave">Zur Übersicht</button></div></div></div>`;
@@ -292,6 +320,7 @@ function command(a, el) {
       return toast(solo.describeHint(app.game, h));
     }
     case 'undo': return undo();
+    case 'autofinish': return autoFinish();
     case 'menu': {
       const btns = [{ label: 'Neue Partie', act: 'restart', primary: true }];
       if (!isMulti(app.game)) btns.push({ label: 'Aufgeben', act: 'resign' });
