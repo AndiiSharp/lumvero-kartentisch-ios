@@ -49,7 +49,15 @@ FAIL=0
 run_flow() { # udid flow ausgabe
   echo "-- Maestro: $2"
   TOD=$(mktemp -d)
-  if (cd "$TOD" && maestro --device "$1" test --test-output-dir "$TOD/out" --format junit --output "$OUT/$(basename "$2" .yaml)-$(basename "$3").xml" "$2"); then echo "OK: $2"
+  # Ein zweiter Versuch nur, wenn der Maestro-Treiber selbst nicht startet (Infrastruktur), nie bei einem fehlgeschlagenen App-Schritt.
+  RC=1
+  for attempt in 1 2; do
+    if (cd "$TOD" && maestro --device "$1" test --test-output-dir "$TOD/out" --format junit --output "$OUT/$(basename "$2" .yaml)-$(basename "$3").xml" "$2") > "$TOD/maestro.log" 2>&1; then RC=0; else RC=$?; fi
+    cat "$TOD/maestro.log"
+    if [ "$RC" != 0 ] && grep -q "driver not ready" "$TOD/maestro.log"; then echo "Maestro-Treiber nicht bereit – Wiederholung $attempt"; sleep 10; continue; fi
+    break
+  done
+  if [ "$RC" = 0 ]; then echo "OK: $2"
   else echo "FEHLER: $2"; FAIL=1; xcrun simctl io "$1" screenshot "$3/fehler-$(basename "$2" .yaml).png" || true; fi
   # Eigene Screenshots (01-…, 02-…, ende-…) aus Maestros Ausgabeordner übernehmen
   find "$TOD" -type f \( -name '[0-9][0-9]-*.png' -o -name 'ende-*.png' \) -exec cp {} "$3/" \; || true
